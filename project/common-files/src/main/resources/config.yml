@@ -1,0 +1,48 @@
+# backpack Configuration
+debug: false
+
+file-load:
+  shops: "^(?![#!]).*\\.(?i)(yaml|yml|toml|tml|json|conf)$"
+
+lang: en_US
+
+# For data sync
+server: main
+# Forced server UUID for data sync(leave a blank to generate from 'server' name)
+# server-uuid: efb38e83-a2d7-4802-b203-0684d91f0f09
+
+database:
+  enable: false  # true: SQL; false: SQLite
+  filename: data # data.db for SQLite Database File.
+  host: localhost
+  port: 3306
+  user: x_angelkawaii_x
+  password: angelkawaii2
+  database: backpack
+  table: backpack_data
+
+# ==================== Backpack System ====================
+backpack:
+  # ItemTag 键名：手持物品的 NBT 中包含此标签即为背包物品
+  tag: "cho-backpack"
+
+  # 物品被拒绝放入时的提示消息 (MiniMessage 格式)
+  deny-slot-message: "<red>该物品不能放入此背包！"
+
+  # 背包类型定义
+  types:
+    default:
+      display: "&6普通背包"
+      slots: 27
+      # JS 条件：放入物品时判断，返回 true 允许
+      # 可用变量: item (ItemStack), player (Player)
+      condition: "true"
+    # Example: VIP backpack with filter
+    # vip:
+    #   display: "&bVIP背包"
+    #   slots: 54
+    #   condition: >-
+    #     (function(){
+    #       var t = item.getType().name();
+    #       return !t.contains("BEDROCK") && !t.contains("BARRIER");
+    #     })()

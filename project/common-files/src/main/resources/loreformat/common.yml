@@ -1,0 +1,83 @@
+# Common lore format templates
+# Use in shop items: lore-format: "common.basic"
+
+basic:
+  description: '{description}'
+  lines:
+    - '{description}'
+    - '&eBuy Price: &a{unit_price} &eCoins'
+    - '&eSell Price: &a{unit_price} &eCoins'
+
+detailed:
+  description: '{description}'
+  lines:
+    - '{description}'
+    - '&eBuy Price: &a{unit_price} &eCoins'
+    - '&eSell Price: &a{unit_price} &eCoins'
+    - '&7Stock: {global_limit_remaining}/{global_limit_total}'
+    - '&7Player Limit: {player_limit_remaining}/{player_limit_total}'
+
+dynamic_pricing:
+  description: '{description}'
+  lines:
+    - '{description}'
+    - '&eBuy Price: &a{buy_dynamic_amount} &eCoins (Formula: {buy_dynamic_formula})'
+    - '&eSell Price: &a{sell_dynamic_amount} &eCoins (Formula: {sell_dynamic_formula})'
+    - '&7Price Range: {buy_price_range} / {sell_price_range}'
+    - '&7Multiplier: {buy_price_multiplier}x / {sell_price_multiplier}x'
+
+premium:
+  description: '{description}'
+  lines:
+    - '{description}'
+    - '&6⚡ &ePremium Item'
+    - '&ePrice: &a{unit_price} &eCoins'
+    - '&7Requires special permission or conditions'
+
+# Description only
+description_only:
+  description: '{description}'
+  lines:
+    - '{description}'
+
+# Buy only (no sell info)
+buy_only:
+  description: '{description}'
+  lines:
+    - '{description}'
+    - '&eBuy Price: &a{unit_price} &eCoins'
+    - '&7Limit: {player_limit_remaining}/{player_limit_total}'
+
+# Sell only (no buy info)
+sell_only:
+  description: '{description}'
+  lines:
+    - '{description}'
+    - '&eSell Price: &a{unit_price} &eCoins'
+
+# Compact version
+compact:
+  description: '{description}'
+  lines:
+    - '{description}'
+    - '&a{unit_price} &7Coins &8| &cLimit {player_limit_remaining}/{player_limit_total}'
+
+# Player-centric display
+player_centric:
+  description: '{description}'
+  lines:
+    - '{description}'
+    - '&7Welcome, &f{player_displayname}'
+    - '&eBuy Price: &a{unit_price} &eCoins &7({buy_currency})'
+    - '&eSell Price: &a{unit_price} &eCoins &7({sell_currency})'
+
+# Item info display
+item_info:
+  description: '{description}'
+  lines:
+    - '{description}'
+    - '&7Item: &f{display_item}'
+    - '&7Source: &f{element_item}'
+    - '&eBuy Price: &a{unit_price} &eCoins'
+    - '&eSell Price: &a{unit_price} &eCoins'
+    - '&7Limit: {player_limit_remaining}/{player_limit_total}'

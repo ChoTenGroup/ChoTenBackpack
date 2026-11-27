@@ -1,0 +1,17 @@
+# Custom currency, Ex: CoinsEngine
+vault:
+  type: VAULT
+  display-name: "Coins"
+money:
+  type: PAPI
+  display-name: "Money"
+  papi: "%coinsengine_balance_raw_money%"
+  actions:
+    add: |-
+      command inline "money give {{ sender }} {{ &money }}" as console
+      tell inline "&a{{ &buyer }} purchased {{ &amount }} of &f{{ &display-name }}&a, you received &e{{ &money }}"
+    remove: |-
+      command inline "money take {{ sender }} {{ &money }}" as console
+      tell inline "&aYou purchased {{ &amount }} of &f{{ &display-name }}&a from {{ &seller }}, costing &e{{ &money }}"
+    deny: |-
+      tell color "&cInsufficient funds! Need &e{{ &need-money }}&c, you only have &e{{ &money }}"

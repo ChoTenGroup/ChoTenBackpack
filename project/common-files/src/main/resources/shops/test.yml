@@ -1,0 +1,524 @@
+test_shop:
+  variables:
+    health:
+      type: kether
+      line: 'papi %player_health%'
+  display:
+    name: 'Test Shop'
+    layout: |-
+      AAAAAAAAA
+      AAAAAAAAA
+      AAAAAAAAA
+      AAAAAAAAA
+      BBBBBBBBB
+      ---<->---
+    items:
+      # Shop Item Slot
+      by: A
+      previous: 48
+      next: 50
+    # GUI settings
+    title: '&6Test Shop'
+    background: 'GRAY_STAINED_GLASS_PANE'
+    button-previous: 'ARROW'
+    button-next: 'ARROW'
+    button-previous-text: '&aPrevious Page'
+    button-next-text: '&aNext Page'
+    # Decoration item example
+    decoration:
+      'B':
+        material: 'GLASS_PANE'
+        name: '&bDecoration'
+        lore:
+          - '&7This is a custom decoration item'
+          - '&7Placed at character B in the layout'
+  confirmation:
+    layout: |-
+      #########
+      #0123456#
+      #789abcd#
+      #########
+    items:
+      background: '#'
+      item-display: '3'
+      amount-decrease-big: '0'
+      amount-decrease-small: '1'
+      amount-display: '2'
+      amount-increase-small: '4'
+      amount-increase-big: '5'
+      price-info: '6'
+      confirm-button: '7'
+      cancel-button: '8'
+    button-templates:
+      confirm:
+        material: EMERALD
+        name: "&aConfirm Purchase"
+        lore:
+          - "&7Click to confirm purchase"
+      cancel:
+        material: REDSTONE_BLOCK
+        name: "&cCancel"
+        lore:
+          - "&7Return to shop"
+      amount-button:
+        material: STONE_BUTTON
+        name: "&f{step}"
+        lore:
+          - "&7Click to adjust quantity"
+      amount-display:
+        material: PAPER
+        name: "&fAmount: &e{amount}"
+        lore:
+          - "&7Total: &a{total_price}"
+      price-info:
+        material: GOLD_INGOT
+        name: "&6Price Info"
+        lore:
+          - "&7Click for details"
+    buttons:
+      decrease-10:
+        slot: '0'
+        template: amount-button
+        name: "&c-10"
+        action:
+          amount-change: -10
+      decrease-1:
+        slot: '1'
+        template: amount-button
+        name: "&c-1"
+        action:
+          amount-change: -1
+      amount-display:
+        slot: '2'
+        template: amount-display
+        action:
+          built-in: UPDATE_AMOUNT_DISPLAY
+      increase-1:
+        slot: '4'
+        template: amount-button
+        name: "&a+1"
+        action:
+          amount-change: 1
+      increase-10:
+        slot: '5'
+        template: amount-button
+        name: "&a+10"
+        action:
+          amount-change: 10
+      price-info:
+        slot: '6'
+        template: price-info
+        action:
+          built-in: UPDATE_PRICE_INFO
+      confirm:
+        slot: '7'
+        template: confirm
+        action:
+          built-in: CONFIRM_PURCHASE
+      cancel:
+        slot: '8'
+        template: cancel
+        action:
+          built-in: CANCEL
+    amount-steps:
+      decrease-big: 10
+      decrease-small: 1
+      increase-small: 1
+      increase-big: 10
+  options: {}
+
+  # Template for shop item
+  template:
+    agent:
+      purchase: |
+        player.sendMessage("Purchased " + sItem.name)
+  elements:
+    # simple
+    gold_ingot:
+      item: gold_ingot
+      buy: 100
+      sell: 80
+      description: '&7Basic currency material, used for crafting and trading'
+      lore:
+        - '{description}'
+        - '&eBuy Price: &a{unit_price} &eCoins'
+        - '&eSell Price: &a{unit_price} &eCoins'
+    diamond:
+      display-name: '<green>Diamond'
+      name: '<green>Diamond'
+      item: 'minecraft:diamond'
+      buy: 500
+      sell: 200
+      description: '&7Rare mineral, used for advanced tools and equipment'
+      lore:
+        - '{description}'
+        - '&eBuy Price: &a{unit_price} &eCoins'
+        - '&eSell Price: &a{unit_price} &eCoins'
+        - '&7One of the rarest ores'
+
+    # requirements
+    emerald:
+      conditions:
+        - type: kether
+          run: check player health >= 20
+          show: |-
+            Your health >= 20
+          agent:
+            onFail: |-
+              Your health must >= 20.
+      display-name: '<green>Emerald'
+      name: '<green>Emerald'
+      item: emerald
+      buy: vault:100
+      sell: vault:80
+      description: '&7Precious trading currency, requires health >= 20 to purchase'
+      lore:
+        - '{description}'
+        - '&eBuy Price: &a{unit_price} &eCoins'
+        - '&eSell Price: &a{unit_price} &eCoins'
+        - '&7Condition: Health >= 20'
+
+    # Placeholder example (complex format)
+    placeholder_example:
+      display-name: '&6Placeholder Example'
+      name: 'placeholder_example'
+      item: diamond_sword
+      buy:
+        ingredients:
+          - type: currency
+            display: '&ePrice: &a{unit_amount} &eCoins (&7Remaining: &f{player_limit_remaining}&e/&f{player_limit_total}&e)'
+            amount: 1000
+            currency: vault
+            dynamic-pricing:
+              enabled: false
+      sell:
+        ingredients:
+          - type: currency
+            display: '&aSell: &e{unit_amount} &aCoins'
+            amount: 800
+            currency: vault
+      description: '&7Example item showcasing placeholder functionality'
+      lore:
+        - '{description}'
+        - '&ePrice: &a{unit_price} &eCoins'
+        - '&7Remaining: {player_limit_remaining}/{player_limit_total}'
+        - '&aLimit: 5/day'
+      options:
+        player-buy-limit: 5
+        player-limit-reset: 1d
+
+    # Dynamic pricing example: based on player level
+    diamond_sword:
+      display-name: '&bDiamond Sword'
+      name: '&bDiamond Sword'
+      item: 'minecraft:diamond_sword'
+      buy:
+        ingredients:
+          - type: currency
+            display: '&ePrice: &a{unit_amount} &eCoins'
+            amount: 500
+            currency: vault
+            dynamic-pricing:
+              enabled: true
+              identifier: diamond_sword
+              amount: 100
+              elasticity: 0.01
+              min-price: 300
+              max-price: 2000
+              decay: 0.001
+      sell:
+        ingredients:
+          - type: currency
+            display: '&aSell: &e{unit_amount} &aCoins'
+            amount: 300
+            currency: vault
+            dynamic-pricing:
+              enabled: true
+              identifier: diamond_sword
+              amount: 100
+              elasticity: 0.01
+              min-price: 200
+              max-price: 1000
+              decay: 0.001
+      description: '&7Diamond sword with dynamic pricing based on player level'
+      lore:
+        - '{description}'
+        - '&eBuy Price: &a{buy_dynamic_amount} &eCoins (Pressure: {buy_market_pressure})'
+        - '&eSell Price: &a{sell_dynamic_amount} &eCoins (Pressure: {sell_market_pressure})'
+        - '&7Volume Threshold: {buy_volume_threshold} / Range: {buy_price_range}'
+        - '&aLimit: {player_limit_remaining}/{player_limit_total}/day'
+      options:
+        player-buy-limit: 3
+        player-sell-limit: 3
+        player-limit-reset: 1d
+
+    # Multi-currency purchase example
+    enchanted_golden_apple:
+      display-name: '&6Enchanted Golden Apple'
+      name: '&6Enchanted Golden Apple'
+      item: 'minecraft:enchanted_golden_apple'
+      buy:
+        ingredients:
+          - type: currency
+            display: '&eCoins: &a{amount}'
+            amount: 1000
+            currency: vault
+          - type: item
+            display: '&6Gold Ingot x{amount}'
+            amount: 64
+            item: gold_ingot
+      sell:
+        ingredients:
+          - type: currency
+            display: '&aSell: &e{amount} &aCoins'
+            amount: 800
+            currency: vault
+      description: '&6Enchanted golden apple with powerful regeneration effects'
+      lore:
+        - '{description}'
+        - '&eRequires: &a1000 &eCoins + &664 &eGold Ingots'
+        - '&eSell: &a800 &eCoins'
+        - '&7Global Limit: {global_limit_remaining}/{global_limit_total}'
+        - '&7Reset: 6 hours'
+      options:
+        global-buy-limit: 10
+        global-limit-reset: 6h
+
+    # Condition example
+    nether_star:
+      display-name: '&dNether Star'
+      name: '&dNether Star'
+      item: 'minecraft:nether_star'
+      conditions:
+        - type: javascript
+          run: perm shop.premium
+          show: |-
+            Requires permission: shop.premium
+        - type: javascript
+          run: player.level >= 30
+          show: |-
+            Requires level >= 30
+      buy:
+        ingredients:
+          - type: currency
+            display: '&ePrice: &a{amount} &eCoins'
+            amount: 5000
+            currency: vault
+      sell:
+        ingredients:
+          - type: currency
+            display: '&aSell: &e{amount} &aCoins'
+            amount: 4000
+            currency: vault
+
+    # Lore format system example
+    experience_bottle:
+      display-name: '&aExperience Bottle'
+      name: '&aExperience Bottle'
+      description: '&7A glass bottle filled with XP, right-click to gain experience'
+      item: 'minecraft:experience_bottle'
+      buy:
+        ingredients:
+          - type: currency
+            display: '&ePrice: &a{unit_amount} &eCoins'
+            amount: 150
+            currency: vault
+            dynamic-pricing:
+              enabled: true
+              identifier: exp_bottle
+              amount: 50
+              elasticity: 0.02
+              min-price: 100
+              max-price: 500
+              decay: 0.002
+      sell:
+        ingredients:
+          - type: currency
+            display: '&aSell: &e{unit_amount} &aCoins'
+            amount: 100
+            currency: vault
+            dynamic-pricing:
+              enabled: true
+              identifier: exp_bottle
+              amount: 50
+              elasticity: -0.01
+              min-price: 50
+              max-price: 150
+              decay: 0.002
+      lore:
+        - '{description}'
+        - '&eBuy Price: &a{buy_dynamic_amount} &eCoins'
+        - '&eSell Price: &a{sell_dynamic_amount} &eCoins'
+        - '&7Pressure: {buy_market_pressure} / {sell_market_pressure}'
+        - '&7Price Range: {buy_price_range}'
+        - '&7Player Limit: {player_limit_remaining}/{player_limit_total}'
+      options:
+        player-buy-limit: 10
+        player-sell-limit: 10
+        player-limit-reset: 1d
+
+    # Lore format template example
+    lore_format_example:
+      display-name: '&6Template Example Item'
+      name: 'lore_format_example'
+      description: '&7Example item using loreformat templates'
+      item: 'minecraft:emerald'
+      buy:
+        ingredients:
+          - type: currency
+            display: '&ePrice: &a{unit_amount} &eCoins'
+            amount: 1000
+            currency: vault
+            dynamic-pricing:
+              enabled: true
+              identifier: lore_emerald
+              amount: 200
+              elasticity: 0.015
+              min-price: 800
+              max-price: 2000
+              decay: 0.001
+      sell:
+        ingredients:
+          - type: currency
+            display: '&aSell: &e{unit_amount} &aCoins'
+            amount: 500
+            currency: vault
+            dynamic-pricing:
+              enabled: true
+              identifier: lore_emerald
+              amount: 200
+              elasticity: 0.01
+              min-price: 400
+              max-price: 1000
+              decay: 0.001
+      lore-format: 'common.dynamic_pricing'
+      options:
+        player-buy-limit: 5
+        player-sell-limit: 5
+        player-limit-reset: 1d
+
+    # ===== New option demos =====
+
+    # Glowing item example
+    glow_sword:
+      display-name: '&bGlowing Diamond Sword'
+      name: '&bGlowing Diamond Sword'
+      item: 'minecraft:diamond_sword'
+      buy: 1000
+      sell: 500
+      description: '&7Displayed with glowing effect in the shop'
+      lore-format: 'common.basic'
+      options:
+        glow: true
+
+    # Permission example
+    vip_emerald:
+      display-name: '&aVIP Emerald'
+      name: 'vip_emerald'
+      item: 'minecraft:emerald'
+      buy: 200
+      sell: 100
+      description: '&7Requires VIP permission to purchase'
+      lore-format: 'common.premium'
+      options:
+        permission: 'shop.vip'
+        hide-when-requirements-not-met: true
+
+    # Custom model data example
+    custom_model:
+      display-name: '&6Custom Model Item'
+      name: 'custom_model'
+      item: 'minecraft:stick'
+      buy: 500
+      sell: 250
+      description: '&7Item using custom model data'
+      lore-format: 'common.description_only'
+      options:
+        custom-model-data: 1001
+
+    # Hidden item example (invisible in shop, purchasable via command)
+    hidden_item:
+      display-name: '&cHidden Item'
+      name: 'hidden_item'
+      item: 'minecraft:bedrock'
+      buy: 10000
+      sell: 5000
+      description: '&7This item is hidden in the shop'
+      lore-format: 'common.description_only'
+      options:
+        hide-in-shop: true
+
+    # Min/max buy amount example
+    bulk_item:
+      display-name: '&eBulk Purchase Item'
+      name: 'bulk_item'
+      item: 'minecraft:arrow'
+      buy: 10
+      sell: 5
+      description: '&7Must buy 10-64 at once'
+      lore-format: 'common.compact'
+      options:
+        min-buy-amount: 10
+        max-buy-amount: 64
+        allow-bulk-buy: true
+
+    # Price multiplier example
+    multiplier_item:
+      display-name: '&dPrice Multiplier Item'
+      name: 'multiplier_item'
+      item: 'minecraft:netherite_ingot'
+      buy:
+        ingredients:
+          - type: currency
+            display: '&ePrice: &a{unit_amount} &eCoins'
+            amount: 500
+            currency: vault
+      sell:
+        ingredients:
+          - type: currency
+            display: '&aSell: &e{unit_amount} &aCoins'
+            amount: 300
+            currency: vault
+      description: '&7Buy price multiplied by 2x, sell price multiplied by 1.5x'
+      lore-format: 'common.basic'
+      options:
+        buy-price-multiplier: 2.0
+        sell-price-multiplier: 1.5
+
+    # ===== Placeholder showcase =====
+
+    # Placeholder showcase item — demonstrates all available placeholders
+    placeholder_showcase:
+      display-name: '<gold>Placeholder Demo <gray>({display_item})'
+      name: '<gold>Placeholder Demo'
+      item: 'minecraft:diamond_sword'
+      description: '&7Demonstrating all placeholders'
+      buy:
+        ingredients:
+          - type: currency
+            display: '&eBuy via &f{currency}&e: &a{unit_amount} &eCoins'
+            amount: 500
+            currency: vault
+          - type: item
+            display: '&7{item_source}:{item_id} &fx{amount}'
+            amount: 3
+            item: 'minecraft:iron_ingot'
+      sell:
+        ingredients:
+          - type: currency
+            display: '&aSell: &e{unit_amount} &aCoins &7({currency})'
+            amount: 300
+            currency: vault
+      lore:
+        - '{description}'
+        - '&7Element: &f{element_name}'
+        - '&7Item: &f{display_item} &7({element_item})'
+        - '&7Buy Currency: &f{buy_currency}'
+        - '&7Sell Currency: &f{sell_currency}'
+        - '&7Player: &f{player_displayname}'
+        - '&eBuy Price: &a{unit_price} &eCoins'
+        - '&eSell Price: &a{unit_price} &eCoins'
+        - '&7Buy Limit: {player_limit_remaining}/{player_limit_total}'
+      options:
+        player-buy-limit: 10
+        player-limit-reset: 1d
